@@ -14,7 +14,7 @@ int main(void){
 
     char guessed[MAX_LEN] = {'!'};                      // status of guessing
 
-    int lives = 10;
+    int lives = 3;
     char choice;
     char garbage;
     char buffer[MAX_LEN];
@@ -72,32 +72,22 @@ int main(void){
                     }     
                 }
                 if (valid != 1){
-                    dynamicLives -= 1;
+                    dynamicLives -= 1;                      // if choice is correct - no change, if incorrect - lives - 1
                 } 
             }    
         }
+
+        /* Game won scenario */
+        for (int i = 0; i < len; i++){
+            if (wordIndex[i] == guessed[i] && strlen(guessed) == strlen(wordIndex)){
+                printf("Game won!");
+                return 0;
+            }
+        }
+        if (dynamicLives == 0){
+            printf("Game over!");
+            return 0;
+        }
     }
-    /*
-    for (int i = 0; i < lives; i++){
-        printf("Make a choice: ");
-        if (fgets(buffer, sizeof(buffer), stdin) != NULL){      // basically kung may laman ang input stream
-            if (sscanf(buffer, " %c %c", &choice, &garbage)){
-                /* insert a feature to clear the screen and update if a letter was valid or not 
-                printf("\x1b[2F\x1b[J");
-                for (int i = 0; i < len; i++){
-                    if (wordIndex[i] == choice){
-                        guessed[i] = choice;
-                    } else continue;
-                }
-                printf("Your word is: ");
-                for (int i = 0; i < len; i++){
-                    if (guessed[i] == wordIndex[i]){            // niceeee ang galing koooo
-                        printf("%c ", guessed[i]);
-                    } else printf("_ ");
-                }
-                printf("\n");
-            }    
-        }  
-    }*/
     printf("\n");
 }
