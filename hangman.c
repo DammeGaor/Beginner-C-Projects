@@ -5,6 +5,10 @@
 
 #define MAX_LEN 64
 
+void tab(int num){
+    for (int i = 0; i < num; i++){printf("\t");}
+}
+
 void hangman(int iteration){
     char *asciiArt[] = {
         "88                                                                                      ",
@@ -19,27 +23,35 @@ void hangman(int iteration){
         "                                     \"Y8bbdP\"                                            ",
     };
     for (int i = 0; i < iteration; i++){
-        printf("%s\n", asciiArt[i]);
+        printf("\033[0;31m%s\033[0m\n", asciiArt[i]);
     }
 }
 
 int main(void){
     // clears the terminal
-    printf("\x1b[J");
+    system("cls");
 
-    printf("\n");
-    printf("Welcome to Hangman!\n");
-    Sleep(500);
+    //      GAME TERMINAL INTERFACE
+    printf("========================================================================================\n");
+    printf("|                                                                                      |\n");
+    printf("|                                   WELCOME TO HANGMAN!                                |\n");
+    printf("|                                                                                      |\n");
+    printf("|                                                                                      |\n");
+    printf("|                                                                                      |\n");
+    printf("========================================================================================\n");
+    printf("\r\033[3A\033[25C");
     printf("Please wait while we generate your word ");
     fflush(stdout);
     for (int i = 0; i < 3; i++){
-        Sleep(500);
+        Sleep(1000);
         printf(". ");
         fflush(stdout);
     }
-    Sleep(500);
-    printf("\r\033[K");
-
+    Sleep(1000);
+    printf("\r\033[20C");
+    printf("\t      Game is ready. Start guessing!          ");
+    printf("\n\n\n");
+    
     // sscan and fgets helpers
     char garbage;
     char buffer[MAX_LEN];
@@ -65,7 +77,7 @@ int main(void){
         }
 
         // prints the current lives
-        printf("Lives Left: ");
+        printf("Lives: ");
         for (int i = 0; i < lives; i++){          
             printf("* ");
         }
@@ -81,7 +93,7 @@ int main(void){
         printf("\n");
 
         // prompts the user to make a choice
-        printf("Make a choice: ");
+        printf("Type a letter: ");
         // checks if the character is valid/correct
         if (fgets(buffer, sizeof(buffer), stdin) != NULL){      
             if (sscanf(buffer, " %c %c", &choice, &garbage)){
@@ -121,4 +133,5 @@ int main(void){
         }
     }
     printf("\n");
+
 }
