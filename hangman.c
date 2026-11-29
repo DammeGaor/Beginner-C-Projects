@@ -5,21 +5,27 @@
 
 #define MAX_LEN 64
 
+void hangman(int iteration){
+    char *asciiArt[] = {
+        "88                                                                                      ",
+        "88                                                                                      ",
+        "88                                                                                      ",
+        "88,dPPYba,  ,adPPYYba, 8b,dPPYba,   ,adPPYb,d8 88,dPYba,,adPYba,  ,adPPYYba, 8b,dPPYba, ",
+        "88P'    \"8a \"\"     `Y8 88P'   `\"8a a8\"    `Y88 88P'   \"88\"    \"8a \"\"     `Y8 88P'   `\"8a",
+        "88       88 ,adPPPPP88 88       88 8b       88 88      88      88 ,adPPPPP88 88       88",
+        "88       88 88,    ,88 88       88 \"8a,   ,d88 88      88      88 88,    ,88 88       88",
+        "88       88 `\"8bbdP\"Y8 88       88  `\"YbbdP\"Y8 88      88      88 `\"8bbdP\"Y8 88       88",
+        "                                    aa,    ,88                                          ",
+        "                                     \"Y8bbdP\"                                            ",
+    };
+    for (int i = 0; i < iteration; i++){
+        printf("%s\n", asciiArt[i]);
+    }
+}
+
 int main(void){
-
-    char word[] = "PENELOPE";               // to guess
-    char *wordIndex = word;                 // pointer for each letter
-
-    int len = strlen(wordIndex);            // len = length of word
-
-    char guessed[MAX_LEN] = {'!'};                      // status of guessing
-
-    int lives = 3;
-    char choice;
-    char garbage;
-    char buffer[MAX_LEN];
-
-    system("cls");
+    // clears the terminal
+    printf("\x1b[J");
 
     printf("\n");
     printf("Welcome to Hangman!\n");
@@ -27,64 +33,89 @@ int main(void){
     printf("Please wait while we generate your word ");
     fflush(stdout);
     for (int i = 0; i < 3; i++){
-        Sleep(1000);
+        Sleep(500);
         printf(". ");
         fflush(stdout);
     }
-    Sleep(1000);
+    Sleep(500);
     printf("\r\033[K");
-    /*
-    printf("Your word is: ");
-    for (int i = 0; i < len; i++){
-        printf("_ ");
-    }
-    printf("\n");*/
 
-    int dynamicLives = lives;
-    /* REWORK OF LOOP LOGIC*/
-    for (int i = lives; i > 0; i--){
+    // sscan and fgets helpers
+    char garbage;
+    char buffer[MAX_LEN];
 
+    // tracking variables
+    int strike = 0;
+    int lives = 10;
+    char choice;
+
+    // primary arrays and pointers
+    char word[] = "PENELOPE";               
+    char *wordIndex = word;                 
+    char guessed[MAX_LEN] = {'!'};
+    
+    // utility
+    int len = strlen(wordIndex);  
+
+    while (lives != 0){
+
+        // prints the hangman as soon as there is a strike
+        if (strike != 0){
+            hangman(strike);
+        }
+
+        // prints the current lives
         printf("Lives Left: ");
-        for (int i = 0; i < dynamicLives; i++){         // This block shows the lives left   
+        for (int i = 0; i < lives; i++){          
             printf("* ");
         }
         printf("\n");
 
+        // shows the current status of guessing
         printf("Your word is: ");
         for (int i = 0; i < len; i++){
-            if (guessed[i] == wordIndex[i]){            // this block shows the status of the word
+            if (guessed[i] == wordIndex[i]){         
                 printf("%c ", guessed[i]);
             } else printf("_ ");
         }
         printf("\n");
 
+        // prompts the user to make a choice
         printf("Make a choice: ");
-        if (fgets(buffer, sizeof(buffer), stdin) != NULL){      // basically kung may laman ang input stream
+        // checks if the character is valid/correct
+        if (fgets(buffer, sizeof(buffer), stdin) != NULL){      
             if (sscanf(buffer, " %c %c", &choice, &garbage)){
-                printf("\x1b[3F\x1b[J");
+                // cleaning the terminal as necessary
+                for (int i = 0; i < 3 + strike; i++){
+                    printf("\x1b[1F\x1b[J");
+                }
+                printf("\x1b[J");
+                
+                // if the character matches, the status of the word is updated
                 bool valid = 0;
                 for (int i = 0; i < len; i++){
                     if (wordIndex[i] == choice){
-                        guessed[i] = choice;                // checks if the letter is within the word
-                        valid = 1;
-                    } else {
-                        continue;
-                    }     
+                        guessed[i] = choice;                
+                        valid = 1; // flag if the character was valid
+                    }
                 }
+
+                // if invalid, MINUS one to lives
                 if (valid != 1){
-                    dynamicLives -= 1;                      // if choice is correct - no change, if incorrect - lives - 1
-                } 
+                    lives -= 1;                     
+                    strike += 1;
+                }
             }    
         }
-
-        /* Game won scenario */
+        // game winning scenario
         for (int i = 0; i < len; i++){
-            if (wordIndex[i] == guessed[i] && strlen(guessed) == strlen(wordIndex)){
+            if (wordIndex[i] == guessed[i] && strlen(guessed) == strlen(wordIndex)){        // the guessed word has to match and have the same length
                 printf("Game won!");
                 return 0;
             }
         }
-        if (dynamicLives == 0){
+        // game lose if lives reaches 0
+        if (lives == 0){
             printf("Game over!");
             return 0;
         }
